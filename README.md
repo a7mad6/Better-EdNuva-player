@@ -107,7 +107,7 @@ Install the extension the same way you install any other browser extension.
 
 **Option A — one click**
 
-1. Open the [raw script file](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js) in a new tab.
+1. Open the [raw script file](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/Better-EdNuva-player.user.js) in a new tab.
 2. Your userscript manager should detect it and pop up an **Install** dialog.
 3. Click **Install**.
 
@@ -115,7 +115,7 @@ Install the extension the same way you install any other browser extension.
 
 1. Open your userscript manager's dashboard (e.g. click the Violentmonkey icon → **Dashboard**).
 2. Click the **+** tab (or **Utilities → Install from URL**).
-3. Paste this URL: https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js
+3. Paste this URL: https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/Better-EdNuva-player.user.js
 4. Click **Install**.
 
 ### Step 3 — Verify
@@ -190,7 +190,7 @@ It is a known one discover it when reading the full script or by testing
 ### The script doesn't update after a new version is pushed
 
 - Violentmonkey checks for updates roughly once a day. To check manually: Dashboard → click the script → **Check for updates** (bottom right).
-- If the raw URL has changed (e.g. the repo was renamed), reinstall from the current [raw URL](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js).
+- If the raw URL has changed (e.g. the repo was renamed), reinstall from the current [raw URL](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/Better-EdNuva-player.user.js).
 
 ---
 
