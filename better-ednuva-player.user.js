@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.2
+// @version      3.2.3
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -969,17 +969,48 @@
       menu.appendChild(row);
     });
 
-    // Position: above the button, right-aligned, flipping below if it
-    // would overflow the top of the viewport.
+       // Position the menu relative to the speed button.
+    //   1. Prefer above the button (there's usually room above a control
+    //      bar that sits at the bottom of the player).
+    //   2. Flip below only if there isn't enough room above.
+    //   3. Regardless of which side was chosen, clamp the final position
+    //      so the whole menu is inside the viewport. This is what prevents
+    //      the "half the menu is off-screen" bug when the button is near
+    //      the top or bottom edge.
     document.body.appendChild(menu);
     const btnRect = vRate.getBoundingClientRect();
     const menuRect = menu.getBoundingClientRect();
     const gap = 6;
-    let top = btnRect.top - menuRect.height - gap;
-    if (top < 4) top = btnRect.bottom + gap;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+
+    // Decide the vertical side.
+    const spaceAbove = btnRect.top;
+    const spaceBelow = vh - btnRect.bottom;
+    let top;
+    if (spaceAbove >= menuRect.height + gap) {
+      // Enough room above — place above.
+      top = btnRect.top - menuRect.height - gap;
+    } else if (spaceBelow >= menuRect.height + gap) {
+      // Not enough above, but enough below — place below.
+      top = btnRect.bottom + gap;
+    } else {
+      // Neither side fits; pin to whichever side has more space and let
+      // the clamp below keep it inside the viewport.
+      top = spaceAbove > spaceBelow
+        ? btnRect.top - menuRect.height - gap
+        : btnRect.bottom + gap;
+    }
+
+    // Right-align with the button, then clamp horizontally.
     let left = btnRect.right - menuRect.width;
-    if (left < 4) left = 4;
-    menu.style.top = top + 'px';
+
+    // Final clamp — the menu must be fully inside the viewport.
+    // 4 px margin so it doesn't touch the very edge.
+    top  = Math.max(4, Math.min(top,  vh - menuRect.height - 4));
+    left = Math.max(4, Math.min(left, vw - menuRect.width  - 4));
+
+    menu.style.top  = top  + 'px';
     menu.style.left = left + 'px';
 
     vRateMenu = menu;
