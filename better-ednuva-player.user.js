@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.1
+// @version      3.2.2
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -402,7 +402,7 @@
    * If the current rate isn't in the list (shouldn't happen, but be safe),
    * snap to 1× first.
    */
-  function (dir) {
+  function cycleRate(dir) {
     let idx = PLAYBACK_RATES.indexOf(playbackRate);
     if (idx === -1) idx = PLAYBACK_RATES.indexOf(1);
     idx = Math.max(0, Math.min(PLAYBACK_RATES.length - 1, idx + dir));
@@ -804,7 +804,7 @@
     return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || el.isContentEditable;
   }
 
-  /**
+   /**
    * Main keydown handler. Registered in the CAPTURE phase on window, which
    * means it runs before any listener the site itself may have added in the
    * bubble phase. That's how we win the race against ednuva's own arrow-key
@@ -855,7 +855,7 @@
       return;
     }
 
-     // ---- Volume (hold to repeat, no accumulation) ----
+    // ---- Volume (hold to repeat, no accumulation) ----
     if (k === 'ArrowUp' || k === 'ArrowDown') {
       swallow();
       if (e.repeat) return;  // we manage repeats ourselves
@@ -891,28 +891,25 @@
       else container.requestFullscreen().catch(() => {});
       return;
     }
-        // ---- Playback speed ----
-    // [ slows down, ] speeds up, \ resets to 1×. These match the keys
-    // YouTube's own player uses on the main site.
+
+    // ---- Playback speed ----
+    // [ slows down, ] speeds up, \ resets to 1×.
     if (k === '[' || k === ']') {
       swallow();
       if (e.repeat) return;
       cycleRate(k === ']' ? +1 : -1);
-        /*
-   * ==========================================================================
-   * SPEED MENU
-   * ==========================================================================
-   * A small popup listing every rate. Clicking one applies it and closes
-   * the menu. The menu is built fresh each time it opens so it always
-   * reflects the current rate, and is removed from the DOM on close so it
-   * costs nothing while hidden.
-   *
-   * Dismissal:
-   *   - clicking any rate
-   *   - clicking anywhere outside the menu
-   *   - pressing Escape
-   *   - the player being detached (see detach path in createUI)
-   */
+      showControls();
+      return;
+    }
+
+    if (k === '\\') {
+      swallow();
+      if (e.repeat) return;
+      setRate(1);
+      showControls();
+      return;
+    }
+  }
 
   function closeRateMenu() {
     if (!vRateMenu) return;
@@ -1065,8 +1062,6 @@
     closeRateMenu();
     currentParent = null;
     barHovered = false;
-    currentParent = null;
-    barHovered = false;
 
     // Our UI is absolutely positioned inside the parent, so the parent
     // must not be `position: static` (the default). Promote it if needed.
@@ -1141,11 +1136,10 @@
     vTime.style.cssText = 'font:11px ui-monospace,monospace;opacity:0.95;min-width:100px;text-align:right;';
     vTime.textContent = '0:00 / 0:00';
     vBar.appendChild(vTime);
-        // Playback-speed button. Left-click = faster, right-click = slower.
-    // The label always shows the current rate so it's self-explanatory.
+    // Playback-speed button. Click to open the rate menu.
     vRate = document.createElement('button');
     vRate.textContent = fmtRate(playbackRate);
-    vRate.title = 'Playback speed (right-click to slow down)';
+    vRate.title = 'Playback speed';
     vRate.style.cssText = 'all:unset;cursor:pointer;padding:4px 6px;font-size:11px;min-width:34px;text-align:center;font-family:ui-monospace,monospace;';
     vRate.addEventListener('click', (e) => {
       e.preventDefault();
