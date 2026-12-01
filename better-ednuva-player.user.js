@@ -1001,22 +1001,13 @@
           document.removeEventListener('keydown', onKeyDownForMenu, true);
         }
       };
-      document.addEventListener('mousedown', onDocClick, true);
+          document.addEventListener('mousedown', onDocClick, true);
       document.addEventListener('keydown', onKeyDownForMenu, true);
     }, 0);
   }
-      showControls();
-      return;
-    }
 
-    if (k === '\\') {
-      swallow();
-      if (e.repeat) return;
-      setRate(1);
-      showControls();
-      return;
-    }
-  }
+  /**
+   * Keyup handler — when the seek key that started a hold is released,
 
   /**
    * Keyup handler — when the seek key that started a hold is released,
