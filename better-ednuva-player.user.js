@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.1.0
+// @version      3.2.0
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -89,6 +89,16 @@
   // is released, before it fades out.
   const SKIP_FADE_MS = 400;
 
+    // Playback speed control. The button and [ / ] keys cycle through these.
+  // Order matters — [ steps towards the start of the list, ] towards the end.
+  // 1 is included explicitly so "reset" always has a target.
+  const PLAYBACK_RATES = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+
+  // Where to persist the chosen rate. Using a single key means the rate
+  // survives navigation between lectures and page reloads, but is not
+  // synced anywhere else.
+  const RATE_STORAGE_KEY = 'better-ednuva-rate';
+
   // Easter egg trigger word and how long the rainbow effect lasts.
   const EASTER_WORD = 'awesome';
   const RAINBOW_DURATION = 6000;
@@ -137,6 +147,7 @@
   let vWrap = null;    // progress bar background (click target)
   let vTime = null;    // "12:34 / 4:12:00" time label
   let vPlay = null;    // play/pause button
+  let vRate = null;    // playback speed button
 
   // ---- Playback truth ----
   // The player reports its state periodically; between reports we
@@ -150,6 +161,13 @@
   let duration = 0;        // total video length in seconds (0 until known)
   let volume = 100;        // current volume 0–100
   let muted = false;       // mute flag
+    // Playback rate (1 = normal). Read from localStorage at startup in case
+  // the user set it on a previous visit; applied to the player whenever
+  // an iframe is attached.
+  let playbackRate = (() => {
+    const stored = parseFloat(localStorage.getItem(RATE_STORAGE_KEY));
+    return isFinite(stored) && stored > 0 ? stored : 1;
+  })();
 
   // ---- Skip indicator ----
   // The large centered pill that shows how much a held key will skip.
@@ -338,6 +356,57 @@
 
   /** Seek by a relative amount from wherever the video is estimated to be. */
   function seekBy(delta) { seekTo(estimatedTime() + delta); }
+    /*
+   * ==========================================================================
+   * PLAYBACK SPEED
+   * ==========================================================================
+   * The YouTube player exposes setPlaybackRate() via the IFrame API. We call
+   * it through YT.Player when available (queues until ready) and fall back
+   * to the postMessage command otherwise.
+   *
+   * The chosen rate is stored in localStorage so it survives navigation
+   * between lectures on the same site. It is NOT synced across devices or
+   * to any server — it lives only in this browser.
+   */
+
+  /** Format a rate for display: 1 → "1×", 1.5 → "1.5×", 0.75 → "0.75×". */
+  const fmtRate = (r) => (Number.isInteger(r) ? `${r}×` : `${r}×`);
+
+  /** Apply a rate to the player and update local state + storage. */
+  function setRate(rate) {
+    // Clamp to the known list so a corrupted storage value can't set
+    // something absurd like 100× (the player would reject it anyway,
+    // but we don't want the label to lie).
+    if (!PLAYBACK_RATES.includes(rate)) rate = 1;
+    playbackRate = rate;
+    try { localStorage.setItem(RATE_STORAGE_KEY, String(rate)); } catch {}
+
+    if (ytPlayer && ytPlayer.setPlaybackRate) {
+      ytPlayer.setPlaybackRate(rate);
+    } else {
+      cmd('setPlaybackRate', [rate]);
+    }
+
+    if (vRate) vRate.textContent = fmtRate(rate);
+    // A quick visual pulse so the user gets feedback even when the button
+    // is already at the target rate.
+    if (vRate) {
+      vRate.style.color = '#7ddeff';
+      setTimeout(() => { if (vRate) vRate.style.color = ''; }, 400);
+    }
+  }
+
+  /**
+   * Step to the next (dir=+1) or previous (dir=-1) rate in the list.
+   * If the current rate isn't in the list (shouldn't happen, but be safe),
+   * snap to 1× first.
+   */
+  function cycleRate(dir) {
+    let idx = PLAYBACK_RATES.indexOf(playbackRate);
+    if (idx === -1) idx = PLAYBACK_RATES.indexOf(1);
+    idx = Math.max(0, Math.min(PLAYBACK_RATES.length - 1, idx + dir));
+    setRate(PLAYBACK_RATES[idx]);
+  }
 
   /*
    * ==========================================================================
@@ -393,6 +462,11 @@
       const v = ytPlayer.getVolume ? ytPlayer.getVolume() : undefined;
       if (typeof v === 'number') volume = v;
       if (ytPlayer.isMuted) muted = !!ytPlayer.isMuted();
+      const r = ytPlayer.getPlaybackRate ? ytPlayer.getPlaybackRate() : undefined;
+      if (typeof r === 'number' && r > 0 && r !== playbackRate) {
+        playbackRate = r;
+        if (vRate) vRate.textContent = fmtRate(r);
+      }
     } catch (e) {
       // getters can throw if the player is being torn down (navigation)
     }
@@ -816,6 +890,24 @@
       else container.requestFullscreen().catch(() => {});
       return;
     }
+        // ---- Playback speed ----
+    // [ slows down, ] speeds up, \ resets to 1×. These match the keys
+    // YouTube's own player uses on the main site.
+    if (k === '[' || k === ']') {
+      swallow();
+      if (e.repeat) return;
+      cycleRate(k === ']' ? +1 : -1);
+      showControls();
+      return;
+    }
+
+    if (k === '\\') {
+      swallow();
+      if (e.repeat) return;
+      setRate(1);
+      showControls();
+      return;
+    }
   }
 
   /**
@@ -935,6 +1027,23 @@
     vTime.style.cssText = 'font:11px ui-monospace,monospace;opacity:0.95;min-width:100px;text-align:right;';
     vTime.textContent = '0:00 / 0:00';
     vBar.appendChild(vTime);
+        // Playback-speed button. Left-click = faster, right-click = slower.
+    // The label always shows the current rate so it's self-explanatory.
+    vRate = document.createElement('button');
+    vRate.textContent = fmtRate(playbackRate);
+    vRate.title = 'Playback speed (right-click to slow down)';
+    vRate.style.cssText = 'all:unset;cursor:pointer;padding:4px 6px;font-size:11px;min-width:34px;text-align:center;font-family:ui-monospace,monospace;';
+    vRate.addEventListener('click', (e) => {
+      e.preventDefault();
+      cycleRate(+1);
+      showControls();
+    });
+    vRate.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      cycleRate(-1);
+      showControls();
+    });
+    vBar.appendChild(vRate);
 
     parent.appendChild(vBar);
 
@@ -1046,6 +1155,10 @@
     tryYt();
     setTimeout(tryYt, 1000);
     setTimeout(tryYt, 2500);
+        // Re-apply the remembered playback rate to the new player. This runs
+    // after a short delay so the player is ready to accept the command;
+    // applying it immediately would be silently dropped.
+    setTimeout(() => setRate(playbackRate), 800);
 
     // Build (or rebuild) our UI inside the iframe's parent.
     createUI();
