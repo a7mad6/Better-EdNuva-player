@@ -98,8 +98,8 @@ Pick one (all are free):
 
 | Browser | Recommended manager |
 |---|---|
-| Chrome / Edge / Brave / Opera | [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag) |
-| Firefox | [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/) |
+| Chrome / Edge / Brave / Opera | [Violentmonkey](https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag) |
+| Firefox |[Violentmonkey]([https://violentmonkey.github.io/](https://addons.mozilla.org/en-US/firefox/addon/violentmonkey/) |
 
 Install the extension the same way you install any other browser extension.
 
