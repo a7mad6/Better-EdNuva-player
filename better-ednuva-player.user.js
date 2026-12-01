@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.0.1
+// @version      3.1.0
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
