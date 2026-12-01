@@ -59,7 +59,7 @@ The result is a player where:
 | `←` / `→` | Skip −5 s / +5 s |
 | `Shift` + `←` / `→` | Skip −30 s / +30 s |
 | `J` / `L` | Skip −10 s / +10 s |
-| `↑` / `↓` | Volume up / down (5% steps) |
+| `↑` / `↓` | Volume up / down (5% steps per press, repeats while held) |
 | `M` | Mute / unmute |
 | `F` | Fullscreen the player |
 
@@ -138,11 +138,12 @@ If that works, you're done.
 | `←` / `→` | Skip −5 s / +5 s |
 | `Shift` + `←` / `→` | Skip −30 s / +30 s |
 | `J` / `L` | Skip −10 s / +10 s |
-| `↑` / `↓` | Volume up / down |
+| `↑` / `↓` | Volume up / down (5% steps per press, repeats while held) |
 | `M` | Mute / unmute |
 | `F` | Fullscreen the player |
 
 **Hold any skip key** to accumulate. A centered counter shows the current total. Release to apply the full amount in one jump.
+**Holding `↑` or `↓`** repeats the volume step every 100 ms until you release. Unlike the skip keys, nothing is accumulated — each tick applies immediately, so the volume changes as you hold.
 
 ### Mouse
 
