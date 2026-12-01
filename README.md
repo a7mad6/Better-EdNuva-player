@@ -1,7 +1,8 @@
 # Better EdNuva Player
 
 It is vibecoded, I didn't review the whole code but this has been done over a lot of days and problem solving. I highly recommend you read this
-and maybe even the whole script to understand what you are running and how to use it.
+and maybe even the whole script to understand what you are running and how to use it. I told the AI to make comments to the code and it explains
+what everything does so you can read it
 
 A userscript that makes the bluish non-DRM (until now) video player on [ednuva.com](https://ednuva.com) usable from the keyboard and adds clean, YouTube-style controls.
 
