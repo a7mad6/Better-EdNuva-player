@@ -2,7 +2,7 @@
 
 A userscript that makes the bluish non-DRM (until now) video player on [ednuva.com](https://ednuva.com) usable from the keyboard and adds clean, YouTube-style controls.
 
-It is vibecoded, I didn't review the whole code but this has been done over a lot of days and problem solving. I highly recommend you read this
+It is made with AI, I didn't review the whole code but it has been made over a lot of days of problem solving and testing. I highly recommend you read this
 and maybe even the whole script to understand what you are running and how to use it (and know the easter egg). I told the AI to make comments to the code and it explains
 what everything does so you can read it
 
@@ -115,7 +115,7 @@ Install the extension the same way you install any other browser extension.
 
 1. Open your userscript manager's dashboard (e.g. click the Violentmonkey icon → **Dashboard**).
 2. Click the **+** tab (or **Utilities → Install from URL**).
-3. Paste this URL:https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js
+3. Paste this URL: https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js
 4. Click **Install**.
 
 ### Step 3 — Verify
@@ -185,7 +185,7 @@ It is a known one discover it when reading the full script or by testing
 
 ### The controls appear but don't respond
 
-- The site may have changed its YouTube embed configuration. Open an [issue]((https://github.com/a7mad6/Better-EdNuva-player/issues) and include the new iframe `src` (right-click the video → Inspect → look at the `<iframe>` element).
+- The site may have changed its YouTube embed configuration. Open an [issue](https://github.com/a7mad6/Better-EdNuva-player/issues) and include the new iframe `src` (right-click the video → Inspect → look at the `<iframe>` element).
 
 ### The script doesn't update after a new version is pushed
 
