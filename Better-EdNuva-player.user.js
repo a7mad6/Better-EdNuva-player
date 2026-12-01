@@ -583,6 +583,50 @@
     holdTimer = holdRepeat = null;
     hideSkipSoon();
   }
+    /*
+   * ==========================================================================
+   * VOLUME HOLD (repeat, no accumulation)
+   * ==========================================================================
+   * Holding ↑ or ↓ nudges the volume by VOLUME_STEP repeatedly until release.
+   * Unlike the seek keys, nothing is accumulated and nothing is deferred —
+   * each tick applies one step immediately, so the player's own volume
+   * slider (if visible) moves in real time and the user hears the change as
+   * they hold. This matches how the OS key-repeat behaves, just at a
+   * predictable rate.
+   *
+   * We use our own timer rather than relying on the browser's key repeat
+   * because key repeat rates vary per OS and users can disable it.
+   */
+
+  let volKey = null, volDir = 0, volTimer = null, volRepeat = null;
+
+  function applyVolumeStep(dir) {
+    const target = Math.max(0, Math.min(100, volume + dir * VOLUME_STEP));
+    if (target === volume) return;  // already at limit, don't spam commands
+    if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(target);
+    else cmd('setVolume', [target]);
+    volume = target;
+  }
+
+  function startVolumeHold(key, dir) {
+    stopVolumeHold();
+    volKey = key;
+    volDir = dir;
+    applyVolumeStep(dir);          // apply one step immediately on press
+    showControls();
+    // Wait a moment before repeating, so a quick tap is a single step.
+    volTimer = setTimeout(() => {
+      volRepeat = setInterval(() => applyVolumeStep(dir), REPEAT_INTERVAL);
+    }, REPEAT_DELAY);
+  }
+
+  function stopVolumeHold() {
+    volKey = null;
+    volDir = 0;
+    clearTimeout(volTimer);
+    clearInterval(volRepeat);
+    volTimer = volRepeat = null;
+  }
 
   /*
    * ==========================================================================
@@ -736,15 +780,12 @@
       return;
     }
 
-    // ---- Volume ----
+     // ---- Volume (hold to repeat, no accumulation) ----
     if (k === 'ArrowUp' || k === 'ArrowDown') {
       swallow();
-      if (e.repeat) return;
+      if (e.repeat) return;  // we manage repeats ourselves
       const dir = k === 'ArrowUp' ? 1 : -1;
-      const target = Math.max(0, Math.min(100, volume + dir * VOLUME_STEP));
-      if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(target); else cmd('setVolume', [target]);
-      volume = target;
-      showControls();
+      startVolumeHold(k, dir);
       return;
     }
 
@@ -783,12 +824,17 @@
    */
   function onKeyUp(e) {
     if (holdKey && e.key === holdKey) stopHold(true);
+    if (volKey && e.key === volKey) stopVolumeHold();
   }
 
   // Capture-phase registration. The `true` as the third argument is what
   // makes these listeners run before the site's own listeners.
   window.addEventListener('keydown', onKeyDown, true);
   window.addEventListener('keyup', onKeyUp, true);
+  window.addEventListener('blur', () => {
+  stopHold(false);
+  stopVolumeHold();
+  });
 
   /*
    * ==========================================================================
