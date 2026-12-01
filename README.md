@@ -113,7 +113,7 @@ Install the extension the same way you install any other browser extension.
 
 **Option B — manual**
 
-1. Open your userscript manager's dashboard (e.g. click the Tampermonkey icon → **Dashboard**).
+1. Open your userscript manager's dashboard (e.g. click the Violentmonkey icon → **Dashboard**).
 2. Click the **+** tab (or **Utilities → Install from URL**).
 3. Paste this URL:https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js
 4. Click **Install**.
@@ -189,7 +189,7 @@ It is a known one discover it when reading the full script or by testing
 
 ### The script doesn't update after a new version is pushed
 
-- Tampermonkey checks for updates roughly once a day. To check manually: Dashboard → click the script → **Check for updates** (bottom right).
+- Violentmonkey checks for updates roughly once a day. To check manually: Dashboard → click the script → **Check for updates** (bottom right).
 - If the raw URL has changed (e.g. the repo was renamed), reinstall from the current [raw URL](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js).
 
 ---
