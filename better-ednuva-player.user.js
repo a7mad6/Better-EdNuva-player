@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.4
+// @version      3.2.0
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -148,7 +148,6 @@
   let vTime = null;    // "12:34 / 4:12:00" time label
   let vPlay = null;    // play/pause button
   let vRate = null;    // playback speed button
-  let vRateMenu = null;   // the open speed menu, or null
 
   // ---- Playback truth ----
   // The player reports its state periodically; between reports we
@@ -804,7 +803,7 @@
     return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || el.isContentEditable;
   }
 
-   /**
+  /**
    * Main keydown handler. Registered in the CAPTURE phase on window, which
    * means it runs before any listener the site itself may have added in the
    * bubble phase. That's how we win the race against ednuva's own arrow-key
@@ -855,7 +854,7 @@
       return;
     }
 
-    // ---- Volume (hold to repeat, no accumulation) ----
+     // ---- Volume (hold to repeat, no accumulation) ----
     if (k === 'ArrowUp' || k === 'ArrowDown') {
       swallow();
       if (e.repeat) return;  // we manage repeats ourselves
@@ -891,9 +890,9 @@
       else container.requestFullscreen().catch(() => {});
       return;
     }
-
-    // ---- Playback speed ----
-    // [ slows down, ] speeds up, \ resets to 1×.
+        // ---- Playback speed ----
+    // [ slows down, ] speeds up, \ resets to 1×. These match the keys
+    // YouTube's own player uses on the main site.
     if (k === '[' || k === ']') {
       swallow();
       if (e.repeat) return;
@@ -910,131 +909,6 @@
       return;
     }
   }
-
-  function closeRateMenu() {
-    if (!vRateMenu) return;
-    vRateMenu.remove();
-    vRateMenu = null;
-  }
-
-  function openRateMenu() {
-    closeRateMenu();  // in case it was already open
-    if (!vRate || !vBar) return;
-
-    // Build the menu.
-    const menu = document.createElement('div');
-    menu.style.cssText = `
-      position:fixed;
-      z-index:10;
-      display:flex;flex-direction:column;gap:1px;
-      padding:4px;
-      background:rgba(20,20,20,0.98);
-      border:1px solid rgba(255,255,255,0.12);
-      border-radius:6px;
-      box-shadow:0 6px 20px rgba(0,0,0,0.6);
-      font:11px/1 system-ui,sans-serif;
-      color:#fff;
-      min-width:64px;
-      user-select:none;
-    `;
-
-    // One row per rate. The current rate is highlighted.
-    PLAYBACK_RATES.forEach((rate) => {
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.textContent = fmtRate(rate);
-      const active = rate === playbackRate;
-      row.style.cssText = `
-        all:unset;
-        cursor:pointer;
-        padding:5px 10px;
-        border-radius:4px;
-        text-align:right;
-        font-family:ui-monospace,monospace;
-        ${active ? 'background:rgba(125,222,255,0.18);color:#7ddeff;font-weight:700;' : ''}
-      `;
-      row.addEventListener('mouseenter', () => {
-        if (!active) row.style.background = 'rgba(255,255,255,0.08)';
-      });
-      row.addEventListener('mouseleave', () => {
-        if (!active) row.style.background = '';
-      });
-      row.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        setRate(rate);
-        closeRateMenu();
-        showControls();
-      });
-      menu.appendChild(row);
-    });
-
-    // Position the menu.
-    document.body.appendChild(menu);
-    const btnRect = vRate.getBoundingClientRect();
-    const menuRect = menu.getBoundingClientRect();
-    const gap = 6;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    
-    let top, left;
-
-    // If the button is in the bottom 25% of the screen, opening the menu
-    // above it will push it too close to the bottom edge, where it might
-    // be hidden by the OS taskbar or browser UI.
-    // In that case, pop the menu up in the middle-right of the screen.
-    if (btnRect.top > vh * 0.75) {
-      top = vh / 2 - menuRect.height / 2;
-      left = vw - menuRect.width - 20;
-    } else {
-      // Normal placement: prefer above, flip below if no room.
-      const spaceAbove = btnRect.top;
-      const spaceBelow = vh - btnRect.bottom;
-      
-      if (spaceAbove >= menuRect.height + gap) {
-        top = btnRect.top - menuRect.height - gap;
-      } else if (spaceBelow >= menuRect.height + gap) {
-        top = btnRect.bottom + gap;
-      } else {
-        top = spaceAbove > spaceBelow
-          ? btnRect.top - menuRect.height - gap
-          : btnRect.bottom + gap;
-      }
-      left = btnRect.right - menuRect.width;
-    }
-
-    // Final safety clamp to ensure it never leaves the viewport bounds.
-    top  = Math.max(10, Math.min(top,  vh - menuRect.height - 10));
-    left = Math.max(10, Math.min(left, vw - menuRect.width  - 10));
-
-    menu.style.top  = top  + 'px';
-    menu.style.left = left + 'px';
-
-    vRateMenu = menu;
-
-    // Dismissal listeners.
-    setTimeout(() => {
-      const onDocClick = (e) => {
-        if (!vRateMenu) return;
-        if (vRateMenu.contains(e.target) || vRate.contains(e.target)) return;
-        closeRateMenu();
-        document.removeEventListener('mousedown', onDocClick, true);
-        document.removeEventListener('keydown', onKeyDownForMenu, true);
-      };
-      const onKeyDownForMenu = (e) => {
-        if (e.key === 'Escape') {
-          closeRateMenu();
-          document.removeEventListener('mousedown', onDocClick, true);
-          document.removeEventListener('keydown', onKeyDownForMenu, true);
-        }
-      };
-      document.addEventListener('mousedown', onDocClick, true);
-      document.addEventListener('keydown', onKeyDownForMenu, true);
-    }, 0);
-  }
-
-  /**
-   * Keyup handler — when the seek key that started a hold is released,
 
   /**
    * Keyup handler — when the seek key that started a hold is released,
@@ -1077,7 +951,6 @@
     vOv?.remove(); vOv = null;
     vBar?.remove(); vBar = null;
     vSkip?.remove(); vSkip = null;
-    closeRateMenu();
     currentParent = null;
     barHovered = false;
 
@@ -1154,16 +1027,20 @@
     vTime.style.cssText = 'font:11px ui-monospace,monospace;opacity:0.95;min-width:100px;text-align:right;';
     vTime.textContent = '0:00 / 0:00';
     vBar.appendChild(vTime);
-    // Playback-speed button. Click to open the rate menu.
+        // Playback-speed button. Left-click = faster, right-click = slower.
+    // The label always shows the current rate so it's self-explanatory.
     vRate = document.createElement('button');
     vRate.textContent = fmtRate(playbackRate);
-    vRate.title = 'Playback speed';
+    vRate.title = 'Playback speed (right-click to slow down)';
     vRate.style.cssText = 'all:unset;cursor:pointer;padding:4px 6px;font-size:11px;min-width:34px;text-align:center;font-family:ui-monospace,monospace;';
     vRate.addEventListener('click', (e) => {
       e.preventDefault();
-      e.stopPropagation();
-      if (vRateMenu) closeRateMenu();
-      else openRateMenu();
+      cycleRate(+1);
+      showControls();
+    });
+    vRate.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      cycleRate(-1);
       showControls();
     });
     vBar.appendChild(vRate);
