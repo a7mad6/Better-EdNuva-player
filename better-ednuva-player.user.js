@@ -969,54 +969,50 @@
       menu.appendChild(row);
     });
 
-       // Position the menu relative to the speed button.
-    //   1. Prefer above the button (there's usually room above a control
-    //      bar that sits at the bottom of the player).
-    //   2. Flip below only if there isn't enough room above.
-    //   3. Regardless of which side was chosen, clamp the final position
-    //      so the whole menu is inside the viewport. This is what prevents
-    //      the "half the menu is off-screen" bug when the button is near
-    //      the top or bottom edge.
+    // Position the menu.
     document.body.appendChild(menu);
     const btnRect = vRate.getBoundingClientRect();
     const menuRect = menu.getBoundingClientRect();
     const gap = 6;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    
+    let top, left;
 
-    // Decide the vertical side.
-    const spaceAbove = btnRect.top;
-    const spaceBelow = vh - btnRect.bottom;
-    let top;
-    if (spaceAbove >= menuRect.height + gap) {
-      // Enough room above — place above.
-      top = btnRect.top - menuRect.height - gap;
-    } else if (spaceBelow >= menuRect.height + gap) {
-      // Not enough above, but enough below — place below.
-      top = btnRect.bottom + gap;
+    // If the button is in the bottom 25% of the screen, opening the menu
+    // above it will push it too close to the bottom edge, where it might
+    // be hidden by the OS taskbar or browser UI.
+    // In that case, pop the menu up in the middle-right of the screen.
+    if (btnRect.top > vh * 0.75) {
+      top = vh / 2 - menuRect.height / 2;
+      left = vw - menuRect.width - 20;
     } else {
-      // Neither side fits; pin to whichever side has more space and let
-      // the clamp below keep it inside the viewport.
-      top = spaceAbove > spaceBelow
-        ? btnRect.top - menuRect.height - gap
-        : btnRect.bottom + gap;
+      // Normal placement: prefer above, flip below if no room.
+      const spaceAbove = btnRect.top;
+      const spaceBelow = vh - btnRect.bottom;
+      
+      if (spaceAbove >= menuRect.height + gap) {
+        top = btnRect.top - menuRect.height - gap;
+      } else if (spaceBelow >= menuRect.height + gap) {
+        top = btnRect.bottom + gap;
+      } else {
+        top = spaceAbove > spaceBelow
+          ? btnRect.top - menuRect.height - gap
+          : btnRect.bottom + gap;
+      }
+      left = btnRect.right - menuRect.width;
     }
 
-    // Right-align with the button, then clamp horizontally.
-    let left = btnRect.right - menuRect.width;
-
-    // Final clamp — the menu must be fully inside the viewport.
-    // 4 px margin so it doesn't touch the very edge.
-    top  = Math.max(4, Math.min(top,  vh - menuRect.height - 4));
-    left = Math.max(4, Math.min(left, vw - menuRect.width  - 4));
+    // Final safety clamp to ensure it never leaves the viewport bounds.
+    top  = Math.max(10, Math.min(top,  vh - menuRect.height - 10));
+    left = Math.max(10, Math.min(left, vw - menuRect.width  - 10));
 
     menu.style.top  = top  + 'px';
     menu.style.left = left + 'px';
 
     vRateMenu = menu;
 
-    // Dismissal listeners. `setTimeout(..., 0)` so the click that opened
-    // the menu doesn't immediately trigger the outside-click handler.
+    // Dismissal listeners.
     setTimeout(() => {
       const onDocClick = (e) => {
         if (!vRateMenu) return;
@@ -1032,7 +1028,7 @@
           document.removeEventListener('keydown', onKeyDownForMenu, true);
         }
       };
-          document.addEventListener('mousedown', onDocClick, true);
+      document.addEventListener('mousedown', onDocClick, true);
       document.addEventListener('keydown', onKeyDownForMenu, true);
     }, 0);
   }
