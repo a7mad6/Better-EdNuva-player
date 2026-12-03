@@ -60,6 +60,8 @@ The result is a player where:
 | `Shift` + `←` / `→` | Skip −30 s / +30 s |
 | `J` / `L` | Skip −10 s / +10 s |
 | `↑` / `↓` | Volume up / down (5% steps per press, repeats while held) |
+| `[` / `]` | Playback speed down / up |
+| `\` | Reset playback speed to 1× |
 | `M` | Mute / unmute |
 | `F` | Fullscreen the player |
 
@@ -73,6 +75,7 @@ A semi-transparent control bar that fades in when you move the mouse over the vi
 - « 30s · « 10s · 10s » · 30s » skip buttons
 - A red progress bar you can click to jump to any point
 - A live time display (`12:34 / 4:12:00`)
+- A playback-speed button (click = faster, right-click = slower)
 
 ### Click-to-pause
 
@@ -139,6 +142,8 @@ If that works, you're done.
 | `Shift` + `←` / `→` | Skip −30 s / +30 s |
 | `J` / `L` | Skip −10 s / +10 s |
 | `↑` / `↓` | Volume up / down (5% steps per press, repeats while held) |
+| `[` / `]` | Playback speed down / up |
+| `\` | Reset playback speed to 1× |
 | `M` | Mute / unmute |
 | `F` | Fullscreen the player |
 
