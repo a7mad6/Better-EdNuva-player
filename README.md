@@ -158,6 +158,7 @@ If that works, you're done.
 - **Click the red progress bar** → jump to that point
 - **Click « 30s / « 10s / 10s » / 30s »** → skip by that amount
 - **Stop moving the mouse for 2 seconds** → controls and cursor hide
+- **Click the speed button (e.g., 1×) → left-click to speed up, right-click to slow down
 
 ### Hold-to-accumulate
 
@@ -172,7 +173,8 @@ This makes it practical to skip 10 or 15 minutes at a time in a long lecture wit
 
 ## Easter egg
 
-It is a known one discover it when reading the full script or by testing
+There's a hidden word you can type while watching a video. If you know YouTube's classic easter egg, you'll guess it.
+If not, you can find the trigger word in the script
 
 ---
 
@@ -218,7 +220,6 @@ Uninstall the extension the same way you uninstall any browser extension.
 ## Limitations
 
 - **YouTube embeds only.** This doesn't work on the main red DRM player.vdocipher and it doesn't need to as it already has keyboard controls
-- **No volume boost, no playback speed, no subtitle control.** Those are either handled by the site already or outside the scope of this script.
 - **No mobile support.** Userscript managers exist on mobile browsers, but this script is only tested on desktop.
 - **Some browsers block programmatic play before user interaction.** If pressing `Space` doesn't start a fresh video, click it once with the mouse first.
 
