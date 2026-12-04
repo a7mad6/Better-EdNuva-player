@@ -111,7 +111,7 @@ Install the extension the same way you install any other browser extension.
 
 **Option A — one click**
 
-1. Open the [raw script file](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/Better-EdNuva-player.user.js) in a new tab.
+1. Open the [raw script file](https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js) in a new tab.
 2. Your userscript manager should detect it and pop up an **Install** dialog.
 3. Click **Install**.
 
