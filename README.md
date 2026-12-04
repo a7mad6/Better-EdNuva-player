@@ -1,4 +1,6 @@
 # Better EdNuva Player
+<img width="1600" height="1163" alt="Screenshot 2026-12-04 065132" src="https://github.com/user-attachments/assets/2a917c74-80d4-4f11-8cfd-4755c53d6861" />
+
 
 A userscript that makes the bluish non-DRM (until now) video player on [ednuva.com](https://ednuva.com) usable from the keyboard and adds clean, YouTube-style controls.
 
@@ -50,6 +52,8 @@ The result is a player where:
 ---
 
 ## Features
+<img width="1600" height="42" alt="Screenshot 2026-12-04 234752" src="https://github.com/user-attachments/assets/0b03a27d-39f3-431e-abc4-1df4f82cdaf5" />
+
 
 ### Keyboard shortcuts
 
@@ -66,6 +70,7 @@ The result is a player where:
 | `F` | Fullscreen the player |
 
 **Hold any skip key to accumulate.** Hold `→` for 3 seconds, release, and the video jumps forward by about 2 minutes. A centered counter always shows exactly how much will be skipped if you let go *right now*.
+<img width="1600" height="1060" alt="image" src="https://github.com/user-attachments/assets/23e6edb1-fd41-431c-a3ff-bb49e1f079e2" />
 
 ### On-screen controls
 
