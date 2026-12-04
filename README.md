@@ -119,7 +119,7 @@ Install the extension the same way you install any other browser extension.
 
 1. Open your userscript manager's dashboard (e.g. click the Violentmonkey icon → **Dashboard**).
 2. Click the **+** tab (or **Utilities → Install from URL**).
-3. Paste this URL: https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/Better-EdNuva-player.user.js
+3. Paste this URL: https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js
 4. Click **Install**.
 
 ### Step 3 — Verify
