@@ -573,14 +573,14 @@
     currentParent.appendChild(vSkip);
   }
 
-  function showSkip(seconds, dir) {
+  function showSkip(seconds, dir, customText) {
     ensureSkip();
     if (!vSkip) return;
-    vSkip.textContent = fmtSkip(seconds, dir);
+    vSkip.textContent = customText || fmtSkip(seconds, dir);
     vSkip.style.opacity = '1';
     clearTimeout(vSkipTimer);
   }
-
+  
   function hideSkipSoon() {
     clearTimeout(vSkipTimer);
     vSkipTimer = setTimeout(() => {
@@ -710,10 +710,21 @@
     else cmd('setVolume', [target]);
     volume = target;
   }
+  function applyVolumeStep(dir) {
+    const target = Math.max(0, Math.min(100, volume + dir * VOLUME_STEP));
+    
+    // Reuse the skip pill to show the volume
+    showSkip(target, 0, `${target === 0 ? '🔇' : '🔊'} ${target}%`);
+
+    if (target === volume) return;
+    if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(target);
+    else cmd('setVolume', [target]);
+    volume = target;
+  }
 
   function startVolumeHold(key, dir) {
     stopVolumeHold();
-    clearTimeout(vVolTimer); 
+    clearTimeout(vSkipTimer); // Stop the pill from fading out while holding
     
     volKey = key;
     volDir = dir;
@@ -731,7 +742,7 @@
     clearTimeout(volTimer);
     clearInterval(volRepeat);
     volTimer = volRepeat = null;
-    hideVolumeSoon();
+    hideSkipSoon(); // Fade the pill out when volume key is released
   }
 
   /*
@@ -846,7 +857,7 @@
       return;
     }
 
-    if (k === 'm' || k === 'M') {
+     if (k === 'm' || k === 'M') {
       swallow();
       if (e.repeat) return;
       if (muted) {
@@ -856,8 +867,11 @@
         if (ytPlayer && ytPlayer.mute) ytPlayer.mute(); else cmd('mute');
         muted = true;
       }
-      showVolume(muted ? 0 : volume);
-      hideVolumeSoon();
+      
+      // Show the muted state using the skip overlay
+      showSkip(0, 0, muted ? '🔇 0%' : `🔊 ${volume}%`);
+      hideSkipSoon();
+      
       showControls();
       return;
     }
