@@ -76,6 +76,7 @@ A semi-transparent control bar that fades in when you move the mouse over the vi
 - A red progress bar you can click to jump to any point
 - A live time display (`12:34 / 4:12:00`)
 - A playback-speed button (click = faster, right-click = slower)
+- A volume overlay that appears at the top of the video when you change the volume
 
 ### Click-to-pause
 
