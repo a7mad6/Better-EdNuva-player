@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.7
+// @version      3.2.8
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -578,6 +578,14 @@
     if (!vSkip) return;
     vSkip.textContent = customText || fmtSkip(seconds, dir);
     vSkip.style.opacity = '1';
+    
+    // If customText is provided, it's the volume overlay. Scale it to 80%.
+    if (customText) {
+      vSkip.style.fontSize = 'calc(clamp(28px, 5vw, 48px) * 0.8)';
+    } else {
+      vSkip.style.fontSize = ''; // Reset to default for skip
+    }
+    
     clearTimeout(vSkipTimer);
   }
   
