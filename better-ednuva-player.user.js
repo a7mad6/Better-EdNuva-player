@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.9
+// @version      3.2.10
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -565,37 +565,33 @@
       position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
       z-index:3;pointer-events:none;
       color:#fff;
+      font-weight: 700;
+      font-family: system-ui, sans-serif;
       font-variant-numeric:tabular-nums;
       text-shadow:0 2px 12px rgba(0,0,0,0.9);
       background:rgba(0,0,0,0.6);border-radius:14px;
       opacity:0;transition:opacity 0.18s ease;
-      
-      /* Force both overlays to be identical in size */
-      width: 180px;
-      height: 70px;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-sizing: border-box;
-      padding: 0;
+      padding: 12px 24px;
+      white-space: nowrap; /* Prevents text from wrapping */
     `;
     currentParent.appendChild(vSkip);
   }
-  
-   function showSkip(seconds, dir, customText) {
+
+  function showSkip(seconds, dir, customText) {
     ensureSkip();
     if (!vSkip) return;
     vSkip.textContent = customText || fmtSkip(seconds, dir);
     vSkip.style.opacity = '1';
     
     if (customText) {
-      // Volume: 20~30% smaller font, but the box stays the same size
-      vSkip.style.fontSize = 'clamp(20px, 3vw, 28px)';
-      vSkip.style.fontFamily = 'system-ui, sans-serif';
+      // Volume: 10% smaller than the skip font
+      vSkip.style.fontSize = 'clamp(18px, 3vw, 32px)';
     } else {
-      // Skip: 20~30% bigger font to fill the box better
-      vSkip.style.fontSize = 'clamp(34px, 6vw, 56px)';
-      vSkip.style.fontFamily = 'system-ui, sans-serif';
+      // Skip: 15% smaller than the original 48px max size
+      vSkip.style.fontSize = 'clamp(24px, 4.25vw, 41px)';
     }
     
     clearTimeout(vSkipTimer);
@@ -844,7 +840,16 @@
     if (!iframe) return;
 
     const k = e.key;
-    const swallow = () => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
+      const swallow = () => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
+
+    // If the user presses Escape, forcefully cancel any ongoing holds.
+    // This fixes the bug where the browser swallows the keyup event when 
+    // minimizing or exiting fullscreen.
+    if (k === 'Escape') {
+      stopHold(false);      // Cancel skip without applying it
+      stopVolumeHold();     // Cancel volume hold
+      return;
+    }
 
     if (!e.repeat && k.length === 1 && /[a-z]/i.test(k)) {
       if (handleEgg(k)) { swallow(); return; }
