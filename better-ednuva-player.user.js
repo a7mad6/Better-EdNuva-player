@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.8
+// @version      3.2.9
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
@@ -564,26 +564,38 @@
     vSkip.style.cssText = `
       position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
       z-index:3;pointer-events:none;
-      color:#fff;font:700 clamp(28px,5vw,48px)/1 system-ui,sans-serif;
+      color:#fff;
       font-variant-numeric:tabular-nums;
       text-shadow:0 2px 12px rgba(0,0,0,0.9);
-      padding:14px 24px;background:rgba(0,0,0,0.6);border-radius:14px;
+      background:rgba(0,0,0,0.6);border-radius:14px;
       opacity:0;transition:opacity 0.18s ease;
+      
+      /* Force both overlays to be identical in size */
+      width: 180px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      padding: 0;
     `;
     currentParent.appendChild(vSkip);
   }
-
-  function showSkip(seconds, dir, customText) {
+  
+   function showSkip(seconds, dir, customText) {
     ensureSkip();
     if (!vSkip) return;
     vSkip.textContent = customText || fmtSkip(seconds, dir);
     vSkip.style.opacity = '1';
     
-    // If customText is provided, it's the volume overlay. Scale it to 80%.
     if (customText) {
-      vSkip.style.fontSize = 'calc(clamp(28px, 5vw, 48px) * 0.8)';
+      // Volume: 20~30% smaller font, but the box stays the same size
+      vSkip.style.fontSize = 'clamp(20px, 3vw, 28px)';
+      vSkip.style.fontFamily = 'system-ui, sans-serif';
     } else {
-      vSkip.style.fontSize = ''; // Reset to default for skip
+      // Skip: 20~30% bigger font to fill the box better
+      vSkip.style.fontSize = 'clamp(34px, 6vw, 56px)';
+      vSkip.style.fontFamily = 'system-ui, sans-serif';
     }
     
     clearTimeout(vSkipTimer);
