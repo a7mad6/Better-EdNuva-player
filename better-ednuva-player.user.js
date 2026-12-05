@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         Better EdNuva player
 // @namespace    local
-// @version      3.2.10
+// @version      3.2.11
 // @description  Keyboard and on-screen controls for the embedded YouTube player on ednuva.com
 // @author       a7mad6
 // @license      MIT
 // @match        https://ednuva.com/*
 // @run-at       document-start
 // @grant        none
+// @icon         https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/Black%20Keycap%20with%20Red%20Right%20Arrowicon.png
 // @homepageURL  https://github.com/a7mad6/Better-EdNuva-player
 // @supportURL   https://github.com/a7mad6/Better-EdNuva-player/issues
 // @downloadURL  https://raw.githubusercontent.com/a7mad6/Better-EdNuva-player/main/better-ednuva-player.user.js
