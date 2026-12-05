@@ -47,7 +47,7 @@ The result is a player where:
 
 - **Space and the arrow keys do nothing** (actually worse — the site has its own broken arrow handler that skips 1 second per press)
 - **Clicking the video steals keyboard focus**, so any shortcuts you write yourself stop working the first time you click
-- **There's no time display**, no scrubbing, and no easy way to jump around in a 4-hour lecture
+- **Timeline and cursor are always showing**, which is distracting and depressing for long lectures 🥀 
 
 ---
 
@@ -163,7 +163,7 @@ If that works, you're done.
 - **Click the red progress bar** → jump to that point
 - **Click « 30s / « 10s / 10s » / 30s »** → skip by that amount
 - **Stop moving the mouse for 2 seconds** → controls and cursor hide
-- **Click the speed button (e.g., 1×) → left-click to speed up, right-click to slow down
+- **Click the speed button (e.g., 1×)** → left-click to speed up, right-click to slow down
 
 ### Hold-to-accumulate
 
@@ -238,5 +238,6 @@ MIT — see [LICENSE](LICENSE).
 
 ## Contact
 
+- **Discord** ahmaster1 
 - **Bug reports / feature requests:** [open an issue](https://github.com/a7mad6/Better-EdNuva-player/issues)
 - **General discussion:** [Discussions](https://github.com/a7mad6/Better-EdNuva-player/discussions)
